@@ -1,0 +1,9 @@
+node_modules/
+dist/
+/screenshots/
+src/app/CONTINUATION.md
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

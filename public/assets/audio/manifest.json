@@ -1,0 +1,145 @@
+{
+  "bgm": {
+    "id": "bgm_harbor_sunny",
+    "bpm": 126,
+    "loop": true,
+    "durationSec": 30.35,
+    "lufs": -13.5,
+    "file": "assets/audio/bgm_harbor_sunny.mp3"
+  },
+  "version": "2.0",
+  "sfx": [
+    {
+      "lufs": -11,
+      "id": "sfx_armor_break",
+      "bytes": 18853,
+      "file": "assets/audio/sfx_armor_break.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_big_gold_jackpot",
+      "bytes": 36616,
+      "file": "assets/audio/sfx_big_gold_jackpot.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_blaster_shot",
+      "bytes": 13106,
+      "file": "assets/audio/sfx_blaster_shot.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_blaster_shot_alt",
+      "bytes": 12583,
+      "file": "assets/audio/sfx_blaster_shot_alt.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_boss_slam",
+      "bytes": 23032,
+      "file": "assets/audio/sfx_boss_slam.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_boss_telegraph",
+      "bytes": 21987,
+      "file": "assets/audio/sfx_boss_telegraph.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_chip_select",
+      "bytes": 18853,
+      "file": "assets/audio/sfx_chip_select.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_chopper_inbound",
+      "bytes": 39228,
+      "file": "assets/audio/sfx_chopper_inbound.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_crate_channel",
+      "bytes": 23555,
+      "file": "assets/audio/sfx_crate_channel.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_defeat_safebox",
+      "bytes": 29824,
+      "file": "assets/audio/sfx_defeat_safebox.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_dodge_roll",
+      "bytes": 12061,
+      "file": "assets/audio/sfx_dodge_roll.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_enemy_hit",
+      "bytes": 11016,
+      "file": "assets/audio/sfx_enemy_hit.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_enemy_ko",
+      "bytes": 16763,
+      "file": "assets/audio/sfx_enemy_ko.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_extract_alarm",
+      "bytes": 26689,
+      "file": "assets/audio/sfx_extract_alarm.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_loot_pop",
+      "bytes": 17285,
+      "file": "assets/audio/sfx_loot_pop.mp3"
+    },
+    {
+      "id": "sfx_shotgun_blast",
+      "file": "assets/audio/sfx_shotgun_blast.mp3",
+      "bytes": 13106,
+      "lufs": -11
+    },
+    {
+      "id": "sfx_smg_shot",
+      "file": "assets/audio/sfx_smg_shot.mp3",
+      "bytes": 10494,
+      "lufs": -11
+    },
+    {
+      "id": "sfx_sniper_shot",
+      "file": "assets/audio/sfx_sniper_shot.mp3",
+      "bytes": 14673,
+      "lufs": -11
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_ui_click",
+      "bytes": 11016,
+      "file": "assets/audio/sfx_ui_click.mp3"
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_victory_coins",
+      "bytes": 36616,
+      "file": "assets/audio/sfx_victory_coins.mp3"
+    },
+    {
+      "id": "sfx_weapon_switch",
+      "file": "assets/audio/sfx_weapon_switch.mp3",
+      "bytes": 9971,
+      "lufs": -11
+    },
+    {
+      "lufs": -11,
+      "id": "sfx_workshop_upgrade",
+      "bytes": 20420,
+      "file": "assets/audio/sfx_workshop_upgrade.mp3"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "version": "3.0",
+  "models": [
+    {
+      "id": "shiba_operator",
+      "file": "assets/models/shiba_operator.glb",
+      "rawTris": 27284,
+      "finalTris": 27284,
+      "sizeMeters": [
+        0.992,
+        1.55,
+        0.979
+      ],
+      "minY": 0,
+      "kb": 1959.5,
+      "rigged": true,
+      "bones": 9
+    },
+    {
+      "id": "tactical_blaster",
+      "file": "assets/models/tactical_blaster.glb",
+      "rawTris": 13256,
+      "finalTris": 13256,
+      "sizeMeters": [
+        0.107,
+        0.329,
+        0.85
+      ],
+      "minY": -0.1647,
+      "kb": 1087.5
+    },
+    {
+      "id": "weapon_shotgun",
+      "file": "assets/models/weapon_shotgun.glb",
+      "rawTris": 13042,
+      "finalTris": 13042,
+      "sizeMeters": [
+        0.101,
+        0.316,
+        0.9
+      ],
+      "minY": -0.1582,
+      "kb": 983.5
+    },
+    {
+      "id": "weapon_volt_smg",
+      "file": "assets/models/weapon_volt_smg.glb",
+      "rawTris": 13250,
+      "finalTris": 13250,
+      "sizeMeters": [
+        0.092,
+        0.355,
+        0.7
+      ],
+      "minY": -0.1775,
+      "kb": 987.5
+    },
+    {
+      "id": "weapon_rail_sniper",
+      "file": "assets/models/weapon_rail_sniper.glb",
+      "rawTris": 14402,
+      "finalTris": 14402,
+      "sizeMeters": [
+        0.143,
+        0.416,
+        1.18
+      ],
+      "minY": -0.2081,
+      "kb": 1173.8
+    },
+    {
+      "id": "enemy_cat_raider",
+      "file": "assets/models/enemy_cat_raider.glb",
+      "rawTris": 19500,
+      "finalTris": 19500,
+      "sizeMeters": [
+        0.516,
+        1.45,
+        0.928
+      ],
+      "minY": 0,
+      "kb": 1107.6
+    },
+    {
+      "id": "boss_mecha_crab",
+      "file": "assets/models/boss_mecha_crab.glb",
+      "rawTris": 27782,
+      "finalTris": 27782,
+      "sizeMeters": [
+        2.517,
+        2.55,
+        3.099
+      ],
+      "minY": 0,
+      "kb": 1734.4
+    },
+    {
+      "id": "loot_crate_gold",
+      "file": "assets/models/loot_crate_gold.glb",
+      "rawTris": 1961144,
+      "finalTris": 7843,
+      "sizeMeters": [
+        0.944,
+        1.05,
+        1.14
+      ],
+      "minY": 0,
+      "kb": 520.6
+    },
+    {
+      "id": "extract_beacon",
+      "file": "assets/models/extract_beacon.glb",
+      "rawTris": 1819300,
+      "finalTris": 7277,
+      "sizeMeters": [
+        1.249,
+        3.203,
+        1.24
+      ],
+      "minY": 0.0003,
+      "kb": 530.6
+    },
+    {
+      "id": "dock_workbench",
+      "file": "assets/models/dock_workbench.glb",
+      "rawTris": 1971054,
+      "finalTris": 7884,
+      "sizeMeters": [
+        1.095,
+        1.349,
+        1.523
+      ],
+      "minY": 0.0001,
+      "kb": 583.4
+    },
+    {
+      "id": "harbor_crane",
+      "file": "assets/models/harbor_crane.glb",
+      "rawTris": 20746,
+      "finalTris": 20746,
+      "sizeMeters": [
+        6.027,
+        11.5,
+        13.331
+      ],
+      "minY": 0,
+      "kb": 1225.8
+    },
+    {
+      "id": "harbor_tugboat",
+      "file": "assets/models/harbor_tugboat.glb",
+      "rawTris": 21474,
+      "finalTris": 21474,
+      "sizeMeters": [
+        7.4,
+        5.572,
+        4.136
+      ],
+      "minY": 0,
+      "kb": 906.6
+    }
+  ]
+}
