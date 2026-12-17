@@ -1,6 +1,6 @@
 # 《金港柴兵 · PAW EXTRACT》
 
-> **3D 卡通阳光海港搜打撤动作射击游戏 · AI 游戏产品经理多模态工业化管线（V4.0）实战作品（v1.0.0）**
+> **3D 卡通阳光海港搜打撤动作射击游戏 · 整包 `4.89 MB` 浏览器秒开（v1.1.0）**
 >
 > [![CI Verify](https://github.com/byronzen/paw-extract/actions/workflows/ci.yml/badge.svg)](https://github.com/byronzen/paw-extract/actions/workflows/ci.yml)
 > [![Deploy Pages](https://github.com/byronzen/paw-extract/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/byronzen/paw-extract/actions/workflows/deploy-pages.yml)
@@ -26,6 +26,10 @@
 - **反挫败「钛金安全箱」× 7 轨 3D 阳光码头工坊**：6 格主背包 + 1 格自动锁定最高价值战利品的 **钛金安全箱（100% 保底）**，撤离成功享 **`×1.5`** 倍金雨结算，失利则展示精准 Near-Miss 距撤离秒数/米数复盘并支持 **`< 0.5s` 一键再战**；首页 3D 阳光码头工坊提供 **4 把枪械专属升级轨 + 3 条战术装备轨**（`localStorage` 持久化）与大金图鉴实景展柜，点选任意枪械阿柴实时换枪试持。
 
 ---
+
+## 8 秒实机演示（RTX 4090 实拍 · 金箱爆枪 → 金库 TPS 激战 → 机械巨蟹 Boss）
+
+![金港柴兵 8 秒实机演示](docs/screenshots/paw_extract_demo_8s.gif)
 
 ## 实机画面预览（RTX 4090 真机实拍）
 
@@ -70,7 +74,7 @@
 
 | 资产 / 质控维度 | 工具 / 模型管线 | 核心工程化质控 | 累计真实外部成本 |
 | :--- | :--- | :--- | :---: |
-| **12 个 3D GLB 模型** | Nano Banana 3（含阿柴 4 视图）→ Tripo H3.5（`v3.5-20261108`, 2K WebP PBR）→ Blender 5.3 无损精修与 **9 骨绑定** | 全部剥离 `COLOR_0` 顶点色防发黑、贴地 `minY=0`、枪管 `< 0.3°` 水平校直、阿柴 9 骨零背包畸变蒙皮；单包全部 `< 2.1 MB`（最大 `2.01 MB`） | Tripo **`730 积分 = $7.30`** + NB3 约 **`$0.65`** |
+| **12 个 3D GLB 模型** | Nano Banana 3（含阿柴 4 视图）→ Tripo H3.5（`v3.5-20261108`）→ Blender 5.3 9 骨绑定 → **`gltf-transform`（Meshopt + WebP）无损拓扑瘦身** | 全部剥离 `COLOR_0` 顶点色防发黑、贴地 `minY=0`、9 骨零畸变蒙皮；12 模型总计由 `12.50 MB` 压至 **`2.91 MB`（省 76.7%）**，整款 3D 游戏构建包仅 **`4.89 MB`** | Tripo **`730 积分 = $7.30`** + NB3 约 **`$0.65`** |
 | **阳光港湾 BGM（1 首）** | Google Lyria 3.5（`gemini-api music`）+ AI 实听淘汰 + `ffmpeg` | AI 实听质检裁去人声段，`-13.5 LUFS` 响度归一与 0ms 无缝循环母带 | 含于 Gemini 开发者配额 |
 | **战术武器与交互拟音（22 条）** | ElevenLabs Sound Effects v3（`eleven_text_to_sound_v3`）+ `ffmpeg` | 覆盖 4 把武器独立枪声/切枪声、破甲/命中/击倒/翻滚/开箱/大金高潮/巨蟹拍地/直升机撤离；全量 `-42dB` 裁首实现 0ms 瞬态咬合，`-11 LUFS` 统一母带 | **`65.5 积分`（约 `$0.012`）** |
 | **独立视觉盲审（4 期共 31 图次）** | `vision-qa` CLI（Claude Opus 5.5 `medium`, `≤ 4` 图分片并行） | 零主会话 PNG 污染；严格执行 `P0 = 0` 止损闸门，四期累计盲审全部 **`PASS (P0 = 0)`** | **`$2.70`**（首版仅 `$0.97`） |
@@ -81,7 +85,7 @@
 | :--- | :--- | :--- |
 | 早期高刷显示器移动存在微残影、仅单俯视角缺乏临场感 | 实现 `60Hz → 144Hz/240Hz` 逐帧位置/角度插值，并引入 `V` 键双 360° 视角（平视非开火态解耦朝向必看阿柴正脸） | 144Hz 连续 6 帧位置严格单调递增；TPS 正脸余弦实测 `0.995–0.999`，弹簧臂避墙 `>= 0.38m` |
 | 单一初始枪械易审美疲劳、敌兵偏少缺乏围攻紧迫感 | 金箱新增随机爆枪（4 枪差异化定位 + 专属切枪动作）与 7 轨工坊升级；扩至 21 初始敌兵 / 6 红皮精英小队联动包抄 | 4 枪全部实机可切可升；移动端 25 敌撤离激战绘制峰值仅 `71 <= 90` |
-| **枪械浮空架在左肩显假、敌人易被秒杀、主角硬扛缺乏危机感** | Blender 5.3 为 `shiba_operator.glb` 绑定 9 骨骨骼 + Three.js 实时双骨 IK（电弧冲锋单手 / 其余三枪双手）；新增敌人防御值 `defense`（45 / 90 / 145）与巨蟹 420 重甲护盾；主角护盾压降至 12–32 并实装 10% 残血保底 | 实测四枪持握高度 `0.55–0.60m`、双爪误差 `< 4mm`；Lv0 全 4 枪均无法秒杀杂兵；114/114 单测全绿，6 图盲审 `P0 = 0` |
+| **v1.1 上架前视觉去糙、包体极限瘦身与真实玩家反馈闭环** | ① 敌人世界空间血甲条升级为抗锯齿圆角渐变胶囊，弹道升级为亮芯渐细能量光束，柔化码头云层与地面罗盘纹样；② 空背包槽降噪半透明，移动端彻底隐藏桌面键位胶囊；③ `Meshopt + WebP` 将 12 模型由 `12.50 MB` 压至 `2.91 MB`（整包 `4.89 MB`）；④ 接入零隐私本地匿名漏斗统计与结算页「复制战报去吐槽」一键反馈入口 | 整包 **`4.89 MB`**（`largestBytes: 876 KB`）、`122/122` 单测全绿、`23/23` 音频真解码、绘制峰值桌面 `90` / 移动 `71` 零上涨，6 图独立盲审 **`PASS（P0 = 0）`** |
 
 ---
 
@@ -100,7 +104,7 @@ Windows 用户也可直接双击根目录的 [启动金港柴兵.bat](./启动�
 
 ### 5 项自动化验收门禁
 ```bash
-npm run verify        # TypeScript 严格检查 + 114 项 60Hz 纯逻辑单测 + Vite 生产包构建
+npm run verify        # TypeScript 严格检查 + 122 项单测（114 仿真 + 8 匿名遥测）+ Vite 生产包构建（4.89 MB）
 npm run guard         # AST 静态门禁（src/game 零 DOM/Three、GLSL NaN 防护、Bloom 阈值、12 GLB + 23 音频校验）
 npm run release-gate  # 发行体检（< 5MB 单包、密钥/路径扫描、标题图标、.bat CRLF 合规）
 npm run audio-gate    # 真 Chromium AudioContext.decodeAudioData() 23/23 全音轨解码验真（支持 --url <live-url>）

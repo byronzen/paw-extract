@@ -16,11 +16,11 @@ import {
 
 const TAU = Math.PI * 2
 const trails = {
-  blaster: { length: 1.55, width: 0.23, tip: '#fff79c', size: 0.56 },
-  shotgun: { length: 1.18, width: 0.32, tip: '#ffb344', size: 0.67 },
-  volt_smg: { length: 1.94, width: 0.16, tip: '#b9ffff', size: 0.49 },
-  rail_sniper: { length: 6.7, width: 0.34, tip: '#87ffff', size: 0.93 },
-  enemy: { length: 0.76, width: 0.29, tip: '#ff602f', size: 0.46 },
+  blaster: { length: 1.55, width: 0.39, tip: '#fff79c', size: 0.56 },
+  shotgun: { length: 1.18, width: 0.46, tip: '#ffb344', size: 0.67 },
+  volt_smg: { length: 1.94, width: 0.30, tip: '#b9ffff', size: 0.49 },
+  rail_sniper: { length: 6.7, width: 0.56, tip: '#87ffff', size: 0.93 },
+  enemy: { length: 0.76, width: 0.45, tip: '#ff602f', size: 0.46 },
 }
 const columnHeights = { common: 0.8, rare: 1.35, epic: 2, legendary: 2.8 }
 const mark = { opening: 0, mortar: 1, sweep: 2, radar: 3, helicopter: 4, shock: 5, crate: 6 }
@@ -93,7 +93,49 @@ export class WeaponGlints {
 
 function railBatch(time: THREE.IUniform<number>) {
   const rail = new THREE.PlaneGeometry().rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0, 0.5)
-  return new EffectBatch(rail, effectMaterial(time, luminousTrails), 200, 6)
+  // Style 0 keeps the existing ground warnings and extraction beam in this same draw.
+  const material = effectMaterial(time, /* glsl */ `
+    #define main drawGuide
+    ${luminousTrails}
+    #undef main
+    void main() {
+      float aa = clamp(fwidth(vUv.x), 0.07, 0.32);
+      if (vEffect.x < 0.5) {
+        drawGuide();
+        return;
+      }
+      float along = vUv.y;
+      float edge = abs(vUv.x * 2.0 - 1.0);
+      float radius = mix(0.12, 1.0, smoothstep(0.0, 0.83, along));
+      radius *= 1.0 - 0.78 * smoothstep(0.86, 1.0, along);
+      float glow = 1.0 - smoothstep(0.24 * radius, radius, edge);
+      float core = 1.0 - smoothstep(0.29 * radius - aa, 0.29 * radius + aa, edge);
+      float fade = smoothstep(0.0, 0.45, along) * (1.0 - smoothstep(0.96, 1.0, along));
+      float alpha = fade * mix(0.72 * glow, 1.0, core);
+      if (alpha < 0.005) discard;
+      vec3 hot = vEffect.x > 1.5 ? vec3(1.1, 3.2, 3.6) : vTint + vec3(1.2, 1.1, 0.95);
+      gl_FragColor = vec4(mix(vTint * 0.66, hot, core), alpha);
+    }
+  `)
+  material.vertexShader = /* glsl */ `
+    attribute vec4 effectData;
+    varying vec2 vUv;
+    varying vec3 vTint;
+    varying vec4 vEffect;
+    void main() {
+      vUv = uv;
+      vEffect = effectData;
+      vTint = instanceColor;
+      mat4 rail = modelViewMatrix * instanceMatrix;
+      if (effectData.x > 0.5) {
+        // Face the eye around the flight axis, keeping both endpoints fixed in TPS.
+        vec3 side = cross(-rail[3].xyz, rail[2].xyz);
+        rail[0].xyz = side * (length(rail[0].xyz) / max(0.00001, length(side)));
+      }
+      gl_Position = projectionMatrix * rail * vec4(position, 1.0);
+    }
+  `
+  return new EffectBatch(rail, material, 200, 6)
 }
 
 function coinBatch() {
@@ -285,7 +327,9 @@ export class HarborVfx {
       const dx = Math.sin(yaw)
       const dz = Math.cos(yaw)
       const frost = !enemy && (chip === 'frost' || state.chips.includes('frost'))
-      const color = enemy ? '#ff3036' : WEAPONS[weapon].accent
+      const color = enemy ? '#ff3036' : spec.accent
+      const tip = frost ? '#98fdff' : trail.tip
+      const coldCore = frost || weapon === 'rail_sniper'
       // The first stretch meets the posed barrel and then follows the simulated rail.
       const join = !enemy && weapon === muzzle.weapon
         ? (1 - smoothstep(0.035, 0.105, age)) * (1 - smoothstep(trail.length, trail.length + 0.55, traveled)) : 0
@@ -297,13 +341,12 @@ export class HarborVfx {
       const railYaw = Math.atan2(x - startX, z - startZ)
       const railPitch = -Math.atan2(y - startY, along)
       this.rails.place(startX, startY, startZ, trail.width, 1, railLength, railYaw, railPitch)
-        .add(color, 2.7)
-      const radius = trail.width * 0.43
+        .add(color, 2.25, coldCore ? 2 : 1)
+      const radius = trail.width * 0.29
       this.cones.place(x - dx * 0.15, y, z - dz * 0.15, radius, radius, 0.29, yaw)
-        .add(frost ? '#98fdff' : trail.tip, 2.8)
-      this.glint(x, y, z, trail.size, color)
+        .add(tip, 2.8)
+      this.glint(x, y, z, trail.size, tip, 0.86)
       if (shot.weapon === 'rail_sniper') {
-        this.rails.place(startX, startY + 0.012, startZ, 0.13, 1, railLength, railYaw, railPitch).add('#6cffff', 3.2)
         this.glint(x - dx * length * 0.62, y, z - dz * length * 0.62, 0.56, '#98ffff', 0.82)
       }
       if (shot.weapon === 'volt_smg') {

@@ -17,6 +17,7 @@ const chips = {
 
 const currency = new Intl.NumberFormat('zh-CN')
 export const gold = (amount: number) => `${currency.format(amount)} G`
+export const FEEDBACK_LABEL = '复制战报去吐槽'
 
 export function home(workshop: boolean) {
   return `
@@ -307,7 +308,9 @@ export function settlement(state: RunState, profile: Profile) {
       </div>
       <footer>
         <button class="action cyan" data-action="dock">${icon('wrench')}码头工坊</button>
+        <button class="feedback-action" data-action="feedback"><span aria-live="polite">${FEEDBACK_LABEL}</span></button>
         <button class="action gold" data-action="retry">${icon('retry')}一键再战</button>
+        <textarea class="feedback-report" aria-label="请手动复制战报" readonly hidden></textarea>
       </footer>
     </article>
   </section>`

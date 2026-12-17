@@ -11,10 +11,14 @@ import type { WeaponId } from '../game/weapons'
 import { icon, lootIcon, weaponIcon } from './icons'
 import { Radar } from './Radar'
 import { TouchControls } from './TouchControls'
-import { chipSelect, gold, home, raid, settlement, updateInventory, updateTracks, updateWeapons } from './views'
+import {
+  chipSelect, FEEDBACK_LABEL, gold, home, raid, settlement, updateInventory, updateTracks, updateWeapons,
+} from './views'
 
 export interface HudActions {
   start(): void
+  retry(): void
+  feedback(): string
   dock(): void
   closeDock(): void
   upgrade(id: UpgradeTrackId): void
@@ -64,6 +68,7 @@ export class Hud {
   private loot?: Extract<SimEvent, { type: 'loot_open' }>
   private lootStart?: number
   private report?: { message: string; warning: CombatReport['warning']; start?: number }
+  private feedbackTimer?: number
 
   constructor(private readonly root: HTMLElement, private readonly actions: HudActions) {
     root.innerHTML = `<div id="page"></div>
@@ -96,7 +101,9 @@ export class Hud {
       }
       if (upgrade) actions.upgrade(upgrade as UpgradeTrackId)
       if (chip) actions.chooseChip(chip as TacticalChipId)
-      if (action === 'start' || action === 'retry') actions.start()
+      if (action === 'start') actions.start()
+      if (action === 'retry') actions.retry()
+      if (action === 'feedback') void this.copyFeedback(button)
       if (action === 'dock') actions.dock()
       if (action === 'close') actions.closeDock()
     })
@@ -107,10 +114,54 @@ export class Hud {
   }
 
   reset() {
+    window.clearTimeout(this.feedbackTimer)
     this.controls?.reset()
     this.pageKey = ''
     this.loot = undefined
     this.report = undefined
+  }
+
+  private async copyFeedback(button: HTMLButtonElement) {
+    if (button.hasAttribute('aria-busy')) return
+    const label = button.querySelector('span')!
+    const manual = this.page.querySelector<HTMLTextAreaElement>('.feedback-report')!
+    if (!manual.hidden) {
+      manual.hidden = true
+      label.textContent = FEEDBACK_LABEL
+      button.focus({ preventScroll: true })
+      return
+    }
+    const text = this.actions.feedback()
+    button.setAttribute('aria-busy', 'true')
+    let copied = false
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text)
+        copied = true
+      }
+    } catch {
+      // Offer the same report for manual copying when permission is denied.
+    } finally {
+      button.removeAttribute('aria-busy')
+    }
+    if (!button.isConnected) return
+    window.clearTimeout(this.feedbackTimer)
+    if (!copied) {
+      delete button.dataset.copied
+      label.textContent = '收起战报 · 请手动复制'
+      manual.value = text
+      manual.hidden = false
+      manual.focus({ preventScroll: true })
+      manual.select()
+      return
+    }
+    manual.hidden = true
+    button.dataset.copied = 'true'
+    label.textContent = '已复制战报 · 欢迎去评论区开喷'
+    this.feedbackTimer = window.setTimeout(() => {
+      delete button.dataset.copied
+      label.textContent = FEEDBACK_LABEL
+    }, 2400)
   }
 
   onEvents(events: readonly SimEvent[]) {

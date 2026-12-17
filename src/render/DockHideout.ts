@@ -58,17 +58,24 @@ function planking() {
   }
   c.save();
   c.translate(HERO_X, HERO_Z);
-  c.strokeStyle = '#fff2bfde';
-  c.lineWidth = 0.06;
-  c.beginPath();
-  c.arc(0, 0, 0.79, 0, Math.PI * 2);
-  c.stroke();
-  c.setLineDash([0.21, 0.104]);
-  c.lineWidth = 0.047;
-  c.strokeStyle = '#268499ad';
-  c.beginPath();
-  c.arc(0, 0, 0.703, 0, Math.PI * 2);
-  c.stroke();
+  c.globalAlpha = 0.3;
+  c.strokeStyle = '#fff0b2';
+  c.lineWidth = 0.024;
+  for (let i = 0; i < 8; ++i) {
+    const cardinal = i % 2 === 0;
+    c.beginPath();
+    c.arc(0, 0, 0.77, 0.09, Math.PI / 4 - 0.09);
+    c.stroke();
+    for (const side of [-1, 1]) {
+      c.fillStyle = side < 0 ? '#fff0b2' : '#304f67';
+      c.beginPath();
+      c.moveTo(0.19, 0);
+      c.lineTo(0.49, side * (cardinal ? 0.092 : 0.058));
+      c.lineTo(cardinal ? 0.9 : 0.68, 0);
+      c.fill();
+    }
+    c.rotate(Math.PI / 4);
+  }
   c.restore();
   for (const [x, z, radius] of [[HERO_X, HERO_Z, 0.68], [BENCH_X, BENCH_Z, 0.9]]) {
     const shadow = c.createRadialGradient(x, z, 0, x, z, radius);
@@ -129,12 +136,12 @@ function scenery(scene: THREE.Scene) {
         2.4 + random() * 1.9, 9.7, i % 2 === 0 ? '#8ccbd6' : '#a4e2db');
     }
   }
-  for (const [x, y, z, size] of [[-6, 3.65, -19, 1.15], [11, 3.37, -18, 1.2], [0.91, 3.79, -23, 0.74]]) {
-    props.put('ball', x, y, z, 5.7 * size, 0.94 * size, 1.6, '#fff7df');
-    for (let i = -1; i <= 1; ++i) {
-      props.put('ball', x + 1.35 * i * size, y + 0.2 * size, z + 0.1,
-        2.6 * size, (i === 0 ? 2.31 : 1.53) * size, 2.3, '#fff9e9');
-    }
+  for (const [x, y, z, size, drift] of [[-6, 3.65, -19, 1.15, 1], [11, 3.37, -18, 1.2, -1], [0.91, 3.79, -23, 0.74, 0.8]]) {
+    const spread = size * drift;
+    props.put('ball', x - 1.33 * spread, y + 0.23 * size, z, 3.16 * size, 0.78 * size, 1.1, '#ffecc9');
+    props.put('ball', x - 0.26 * spread, y + 0.41 * size, z + 0.08, 2.85 * size, 1.16 * size, 1.34, '#fff4dc');
+    props.put('ball', x + 1.25 * spread, y + 0.19 * size, z + 0.18, 3.25 * size, 0.68 * size, 1.05, '#fff4dc');
+    props.put('ball', x, y, z + 0.46, 6.24 * size, 0.41 * size, 1.13, '#ffecc9');
   }
   const towerX = 7.5;
   const towerZ = -16.2;

@@ -93,6 +93,49 @@ function createCatBatches(models: ModelLibrary, elite: boolean) {
   return { near: create(true), far: create(false) };
 }
 
+function barMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uNavy: { value: new THREE.Color('#0d1e33') } },
+    vertexShader: /* glsl */ `
+      #include <color_pars_vertex>
+      varying vec2 vUv;
+      varying float vAspect;
+      void main() {
+        // Only the fill batch has instanceColor, passed through Three's USE_INSTANCING_COLOR path.
+        #include <color_vertex>
+        vUv = uv;
+        vAspect = length(instanceMatrix[0].xyz) / max(0.0001, length(instanceMatrix[1].xyz));
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <color_pars_fragment>
+      uniform vec3 uNavy;
+      varying vec2 vUv;
+      varying float vAspect;
+      void main() {
+        vec2 halfSize = vec2(vAspect, 1.0);
+        float radius = min(vAspect, 1.0);
+        vec2 p = abs(vUv * 2.0 - 1.0) * halfSize;
+        float edge = length(max(p - halfSize + radius, 0.0)) - radius;
+        float aa = max(0.001, fwidth(edge));
+        float alpha = 1.0 - smoothstep(-0.7 * aa, 0.3 * aa, edge);
+        #ifdef USE_COLOR
+          float light = mix(0.64, 1.12, smoothstep(0.0, 0.88, vUv.y));
+          float gloss = smoothstep(0.51, 0.7, vUv.y) * (1.0 - smoothstep(0.7, 1.0, vUv.y));
+          vec3 color = mix(vColor.rgb * light, vec3(1.0), 0.24 * gloss);
+        #else
+          float rim = smoothstep(-0.13 - 0.5 * aa, -0.13 + 0.5 * aa, edge);
+          vec3 color = mix(uNavy, vec3(0.18, 0.31, 0.44), rim * (0.32 + 0.32 * vUv.y));
+          alpha *= 0.89;
+        #endif
+        gl_FragColor = vec4(color, alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
 export class EquippedWeapon {
   readonly root = new THREE.Group();
   private readonly glints = new WeaponGlints();
@@ -198,8 +241,12 @@ export class RaidActors {
     this.group.add(this.towerHeads);
 
     const plane = new THREE.PlaneGeometry(1, 1);
-    this.shieldBack = new THREE.InstancedMesh(plane, new THREE.MeshBasicMaterial({ color: '#172c44' }), BAR_CAPACITY);
-    this.shieldFill = new THREE.InstancedMesh(plane, new THREE.MeshBasicMaterial({ color: '#ffffff' }), BAR_CAPACITY);
+    this.shieldBack = new THREE.InstancedMesh(plane, barMaterial(), BAR_CAPACITY);
+    this.shieldFill = new THREE.InstancedMesh(plane, barMaterial(), BAR_CAPACITY);
+    this.shieldFill.setColorAt(0, this.barTeamColor);
+    this.shieldFill.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+    this.shieldBack.renderOrder = 9;
+    this.shieldFill.renderOrder = 10;
     this.contacts = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
       new THREE.ShaderMaterial({
@@ -532,32 +579,34 @@ export class RaidActors {
     let count = 0;
     for (const enemy of this.latestBars) {
       const elite = enemy.kind === 'elite';
-      const width = elite ? 1.30 : 0.81;
+      const width = elite ? 1.36 : 0.94;
       const { x, y, z } = this.enemies.get(enemy.id)!.root.position;
-      const height = y + (elite ? 2.14 : 1.73);
-      this.enemyBar(count++, x, height, z, width, 0.13, enemy.hp / enemy.maxHp, '#fb674a');
+      const height = y + (elite ? 2.18 : 1.75);
+      this.enemyBar(count++, x, height, z, width, 0.15, enemy.hp / enemy.maxHp, '#ff5142');
       if (enemy.shield > 0) {
-        this.enemyBar(count++, x, height + 0.146, z, width, 0.09, enemy.shield / enemy.maxShield, '#38d5f5');
+        this.enemyBar(count++, x, height, z, width, 0.116, enemy.shield / enemy.maxShield, '#2adfff', 0.175);
       }
     }
     for (const batch of [this.shieldBack, this.shieldFill]) {
       batch.count = count;
       batch.instanceMatrix.needsUpdate = true;
     }
-    if (this.shieldFill.instanceColor) this.shieldFill.instanceColor.needsUpdate = true;
+    this.shieldFill.instanceColor!.needsUpdate = true;
   }
 
   private enemyBar(index: number, x: number, y: number, z: number, width: number, height: number,
-                   ratio: number, tint: string): void {
+                   ratio: number, tint: string, offset = 0): void {
     const pose = this.barPose;
     pose.position.set(x, y, z);
+    // Separate the rows in the billboard plane so they stay apart even when looking down.
+    pose.translateY(offset);
     pose.scale.set(width, height, 1);
     pose.updateMatrix();
     this.shieldBack.setMatrixAt(index, pose.matrix);
-    const fillWidth = width - 0.052;
-    pose.translateX(fillWidth * (ratio - 1) * 0.5);
-    pose.translateZ(0.009);
-    pose.scale.set(Math.max(0.001, fillWidth * ratio), height - 0.038, 1);
+    const innerWidth = width - 0.044;
+    const fillWidth = innerWidth * THREE.MathUtils.clamp(ratio, 0, 1);
+    pose.translateX((fillWidth - innerWidth) * 0.5);
+    pose.scale.set(fillWidth, height - 0.044, 1);
     pose.updateMatrix();
     this.shieldFill.setMatrixAt(index, pose.matrix);
     this.shieldFill.setColorAt(index, this.barTeamColor.set(tint));

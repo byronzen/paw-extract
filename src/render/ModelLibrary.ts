@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const MODELS = {
@@ -93,6 +94,7 @@ export class ModelLibrary {
 
   async load(environment?: THREE.Texture): Promise<void> {
     const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
     const entries = await Promise.all((Object.keys(MODELS) as ModelId[]).map(async (id) => {
       const { scene } = await loader.loadAsync('./' + MODELS[id]);
       scene.traverse((child) => {

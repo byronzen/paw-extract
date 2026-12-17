@@ -12,9 +12,10 @@
         0.979
       ],
       "minY": 0,
-      "kb": 1959.5,
+      "kb": 444.6,
       "rigged": true,
-      "bones": 9
+      "bones": 9,
+      "compression": "meshopt+webp"
     },
     {
       "id": "tactical_blaster",
@@ -27,7 +28,8 @@
         0.85
       ],
       "minY": -0.1647,
-      "kb": 1087.5
+      "kb": 223.1,
+      "compression": "meshopt+webp"
     },
     {
       "id": "weapon_shotgun",
@@ -40,7 +42,8 @@
         0.9
       ],
       "minY": -0.1582,
-      "kb": 983.5
+      "kb": 208.7,
+      "compression": "meshopt+webp"
     },
     {
       "id": "weapon_volt_smg",
@@ -53,7 +56,8 @@
         0.7
       ],
       "minY": -0.1775,
-      "kb": 987.5
+      "kb": 204.5,
+      "compression": "meshopt+webp"
     },
     {
       "id": "weapon_rail_sniper",
@@ -66,7 +70,8 @@
         1.18
       ],
       "minY": -0.2081,
-      "kb": 1173.8
+      "kb": 240.6,
+      "compression": "meshopt+webp"
     },
     {
       "id": "enemy_cat_raider",
@@ -79,7 +84,8 @@
         0.928
       ],
       "minY": 0,
-      "kb": 1107.6
+      "kb": 229.5,
+      "compression": "meshopt+webp"
     },
     {
       "id": "boss_mecha_crab",
@@ -92,7 +98,8 @@
         3.099
       ],
       "minY": 0,
-      "kb": 1734.4
+      "kb": 455.2,
+      "compression": "meshopt+webp"
     },
     {
       "id": "loot_crate_gold",
@@ -105,7 +112,8 @@
         1.14
       ],
       "minY": 0,
-      "kb": 520.6
+      "kb": 166.4,
+      "compression": "meshopt+webp"
     },
     {
       "id": "extract_beacon",
@@ -118,7 +126,8 @@
         1.24
       ],
       "minY": 0.0003,
-      "kb": 530.6
+      "kb": 154.4,
+      "compression": "meshopt+webp"
     },
     {
       "id": "dock_workbench",
@@ -131,7 +140,8 @@
         1.523
       ],
       "minY": 0.0001,
-      "kb": 583.4
+      "kb": 172.8,
+      "compression": "meshopt+webp"
     },
     {
       "id": "harbor_crane",
@@ -144,7 +154,8 @@
         13.331
       ],
       "minY": 0,
-      "kb": 1225.8
+      "kb": 272.3,
+      "compression": "meshopt+webp"
     },
     {
       "id": "harbor_tugboat",
@@ -157,7 +168,8 @@
         4.136
       ],
       "minY": 0,
-      "kb": 906.6
+      "kb": 209.5,
+      "compression": "meshopt+webp"
     }
   ]
 }

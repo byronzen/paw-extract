@@ -2,6 +2,7 @@ import { AudioManager } from '../audio/AudioManager';
 import { cameraRelativeMove, DEFAULT_CAMERA_YAW, DEFAULT_TPS_PITCH } from '../game/cameraMath';
 import type { CameraView } from '../game/cameraMath';
 import { DT } from '../game/combat';
+import { getZone } from '../game/map';
 import { Simulation } from '../game/simulation';
 import type { RunState, SimEvent, SimInput, TacticalChipId, UpgradeTrackId, Vec2 } from '../game/types';
 import { WEAPON_IDS } from '../game/weapons';
@@ -12,6 +13,7 @@ import { Hud } from '../ui/Hud';
 import { arrangeScenario, SCENARIOS, TPS_STAGE_CAMERA } from './scenarios';
 import type { InputSource, ScenarioName } from './scenarios';
 import { loadProfile, saveProfile } from './storage';
+import { formatFeedbackReport, Telemetry } from './telemetry';
 
 const RAID_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyV']);
 const KEY_LOOK_SPEED = 1.9;
@@ -27,6 +29,7 @@ function snapshotActors(state: RunState): ActorSnapshot {
 
 export class GameApp {
   private readonly audio = new AudioManager();
+  private readonly telemetry = new Telemetry();
   private readonly hud: Hud;
   private readonly coarsePointer = matchMedia('(pointer: coarse)');
   private readonly keys = new Set<string>();
@@ -63,6 +66,8 @@ export class GameApp {
   constructor(private readonly canvas: HTMLCanvasElement, root: HTMLElement) {
     this.hud = new Hud(root, {
       start: () => this.start(),
+      retry: () => this.start(true),
+      feedback: () => formatFeedbackReport(this.sim.state, this.mobile),
       dock: () => this.openDock(),
       closeDock: () => this.closeDock(),
       upgrade: (id) => this.upgrade(id),
@@ -77,6 +82,7 @@ export class GameApp {
       touchInteract: () => { this.touchInteraction = true; },
       touchLook: (x, y) => this.look(x, y, TOUCH_LOOK_SPEED),
     });
+    this.telemetry.record({ type: 'session_start' });
     this.connectControls();
     this.updateHud();
     void this.load();
@@ -286,7 +292,7 @@ export class GameApp {
     return input;
   }
 
-  private start(): void {
+  private start(replay = false): void {
     if (!this.ready || this.sim.state.phase === 'raid' || this.sim.state.phase === 'chip_select') return;
     this.audio.click();
     if (this.scenario) this.sim = new Simulation(this.liveProfile);
@@ -294,6 +300,8 @@ export class GameApp {
     this.resetView();
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     this.sim.startRaid(seed);
+    if (replay) this.telemetry.record({ type: 'replay_click' });
+    this.telemetry.record({ type: 'raid_start', mobile: this.mobile });
     this.syncActors();
     this.renderer?.advance(this.sim.state, [], 0, this.time, this.mobile);
     this.render(0);
@@ -375,7 +383,17 @@ export class GameApp {
       if ((event.type === 'enemy_hit' && event.critical) || (event.type === 'enemy_ko' && event.kind !== 'raider')) {
         this.hitstop = 0.045;
       }
-      if (event.type === 'victory' || event.type === 'defeat') this.persist();
+      if (this.scenario) continue;
+      if (event.type === 'weapon_unlock') this.telemetry.record({ type: 'weapon_pickup' });
+      if (event.type === 'victory' || event.type === 'defeat') {
+        this.persist();
+        this.telemetry.record({
+          type: event.type === 'victory' ? 'raid_victory' : 'raid_defeat',
+          durationSec: this.sim.state.tick * DT,
+          earnedGold: this.sim.state.result?.earned ?? 0,
+          zone: getZone(event.x, event.z),
+        });
+      }
     }
   }
 
@@ -464,6 +482,10 @@ export class GameApp {
       view: 'topdown', yaw: DEFAULT_CAMERA_YAW, pitch: DEFAULT_TPS_PITCH, heroRenderPos: { x, y: 0, z },
       position: { x, y: 0, z }, target: { x, y: 0, z }, fov: 40, armClipped: false, armLength: 0, frontFaceCosine: 0,
     };
+  }
+
+  getFunnelSummary() {
+    return this.telemetry.getFunnelSummary();
   }
 
   getState() {
